@@ -9,9 +9,17 @@ typedef struct {
     long sum;
 } FilterStats;
 
-void print_entry(int key, Type value, void *ctx) {
+static void print_entry(int key, Type value, void *ctx) {
     (void)ctx;
     printf("key = %d -> value = %d\n", key, value);
+}
+static void accumulate_above(int key, Type value, void *ctx) {
+    (void) key;
+    FilterStats *stats = (FilterStats *)ctx;
+    if (value >= stats->min_val) {
+        stats->count++;
+        stats->sum += value;
+    }
 }
 int main(int argc, char *argv[])
 {
@@ -21,5 +29,12 @@ int main(int argc, char *argv[])
     set(-3,20);
     set(42,3);
 
+    // Print all entries without needing context
     foreach(print_entry,NULL);
+
+    // Pass local struct address to aggregate matching values
+    FilterStats stats = {.min_val = 10, .count = 0, .sum = 0 };
+    foreach(accumulate_above,&stats);
+    printf("\nEntries >= %d: count = %d, sum = %ld\n",
+            stats.min_val, stats.count, stats.sum);
 }

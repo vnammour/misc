@@ -88,10 +88,10 @@ void clear(void (*f)(Type data)) {
     ht.len = 0;
 }
 void foreach(void (*fn)(int key, Type data, void *ctx), void *ctx) {
+    if (fn == NULL) return;
     for (int i = 0; i < ht.cap; i++)
-        if (fn != 0)
-            for (Node *p = ht.ptr[i]; p != 0; p = p->next)
-                fn(p->key,p->data,ctx);
+        for (Node *p = ht.ptr[i]; p != 0; p = p->next)
+            fn(p->key,p->data,ctx);
 }
 void printhashmap(void (*printdata)(Type data)) {
     printf("cap = %ld, len = %ld\n", ht.cap, ht.len);
