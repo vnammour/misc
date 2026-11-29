@@ -16,15 +16,18 @@ int main(int argc, char *argv[])
 {
     int N = 30;
     Pair arr[N];
-    init(N);
+    init(N/10);
     for (int i = 0; i < N; i++) {
         Pair p = {rand()%N,rand()%N};
         arr[i] = p;
         set(i,p);
     }
     printhashmap(printpair);
-    for (int i = 0; i < N; i++)
+    /*for (int i = 0; i < N; i++)
         rm(i);
     printhashmap(printpair);
+    clear(0);
+    printf("%ld, %ld\n", len(), cap());
+    printhashmap(printpair);*/
 
 }

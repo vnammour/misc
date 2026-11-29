@@ -6,18 +6,22 @@
 #define LINKEDLIST_IMPLEMENTATION
 #include "linkedlist.h"
 typedef struct {
-    int len, cap;
+    size_t len, cap;
     Node **ptr;
 } HashMap;
 static HashMap ht;
-void init(unsigned int);
+static inline size_t len(void) { return ht.len; }
+static inline size_t cap(void) { return ht.cap; }
+void init(size_t);
 void set(int key, Type data);
 bool get(int key, Type *out_data);
 bool rm(int key);
+void clear(void (*f)(Type));
+void foreach(void (*fn)(int key, Type data, void *ctx), void *ctx);
 void printhashmap(void (*printdata)(Type data));
 #endif
 #ifdef HASHMAP_IMPLEMENTATION
-void init(unsigned int cap) {
+void init(size_t cap) {
     ht.ptr = calloc(cap,sizeof(Node*));
     ht.len = 0, ht.cap = cap;
 }
@@ -28,11 +32,28 @@ static inline int hash(int data) {
     uint32_t hash_value = (uint32_t)data * GOLDEN_RATIO_PRIME;
     return (int)(hash_value % (uint32_t)ht.cap);
 }
+static void inline rehash() {
+    Node **temp = (Node**) calloc(2 * ht.cap,sizeof(Node*));
+    if (!temp) return;
+    for (int i = 0; i < ht.cap; i++) {
+        Node *curr = ht.ptr[i];
+        while (curr != NULL) {
+            int hashkey = hash(curr->key);
+            Node *next = curr->next;
+            curr->next = temp[hashkey];
+            temp[hashkey] = curr;
+            curr = next;
+        }
+    }
+    free(ht.ptr);
+    ht.ptr = temp;
+    ht.cap *= 2;
+}
 void set(int key, Type data) {
+    if ((double)ht.len/ht.cap > 0.75) rehash();
     int hashkey = hash(key);
     // printf("hashkey = %d\n", hashkey);
     Node *itr = ht.ptr[hashkey];
-    if (itr == 0) ++ht.len;
     while (itr != 0) {
         if (itr->key == key) {
             itr->data = data;
@@ -41,6 +62,7 @@ void set(int key, Type data) {
         itr = itr->next;
     }
     ht.ptr[hashkey] = pushfront(ht.ptr[hashkey],key,data);
+    ++ht.len;
 }
 bool get(int key, Type *out_data) {
     int hashkey = hash(key);
@@ -57,11 +79,22 @@ bool get(int key, Type *out_data) {
 bool rm(int key) {
     int hashkey = hash(key);
     bool isremoved = pluck(&ht.ptr[hashkey],key,0); 
-    if (isremoved && ht.ptr[hashkey] == NULL) --ht.len;
+    if (isremoved) --ht.len;
     return isremoved;
 }
+void clear(void (*f)(Type data)) {
+    for (Node **ptr = ht.ptr; ptr < ht.ptr + ht.cap; ptr++)
+        freelist(ptr,f);
+    ht.len = 0;
+}
+void foreach(void (*fn)(int key, Type data, void *ctx), void *ctx) {
+    for (int i = 0; i < ht.cap; i++)
+        if (fn != 0)
+            for (Node *p = ht.ptr[i]; p != 0; p = p->next)
+                fn(p->key,p->data,ctx);
+}
 void printhashmap(void (*printdata)(Type data)) {
-    printf("cap = %d, len = %d\n", ht.cap, ht.len);
+    printf("cap = %ld, len = %ld\n", ht.cap, ht.len);
     for (Node **itr = ht.ptr; itr < ht.ptr + ht.cap; itr++)
         if (*itr != 0) printlist(*itr,printdata);
 }

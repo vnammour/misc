@@ -12,6 +12,13 @@ void printnode(Node *node) {
     }
     printf("//");
 }
+void freenode(Node *node) {
+    while (node != 0) {
+        Node *curr = node;
+        node = node->next;
+        free(curr);
+    }
+}
 int main(int argc, char *argv[])
 {
     int arr[] = {10,11,12,13,14,10};
@@ -27,7 +34,9 @@ int main(int argc, char *argv[])
         }
     }
     printhashmap(printnode);
-    for (int i = 0; i < len; i++) {
+    clear(freenode);
+    printhashmap(printnode);
+    /*for (int i = 0; i < len; i++) {
         Node *node = 0;
         if(get(arr[i],&node)) {
             printf("key %d: ", arr[i]);
@@ -42,5 +51,5 @@ int main(int argc, char *argv[])
         Node *node = 0;
         if (get(arr[i],&node))
             printlist(node,0);
-    }
+    }*/
 }
