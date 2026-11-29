@@ -32,10 +32,10 @@ static inline int hash(int data) {
     uint32_t hash_value = (uint32_t)data * GOLDEN_RATIO_PRIME;
     return (int)(hash_value % (uint32_t)ht.cap);
 }
-static void inline rehash() {
+inline static void rehash() {
     Node **temp = (Node**) calloc(2 * ht.cap,sizeof(Node*));
     if (!temp) return;
-    for (int i = 0; i < ht.cap; i++) {
+    for (size_t i = 0; i < ht.cap; i++) {
         Node *curr = ht.ptr[i];
         while (curr != NULL) {
             int hashkey = hash(curr->key);
@@ -88,14 +88,14 @@ void clear(void (*f)(Type data)) {
     ht.len = 0;
 }
 void foreach(void (*fn)(int key, Type data, void *ctx), void *ctx) {
-    if (fn == NULL) return;
-    for (int i = 0; i < ht.cap; i++)
+    if (!ht.ptr || !fn) return;
+    for (size_t i = 0; i < ht.cap; i++)
         for (Node *p = ht.ptr[i]; p != 0; p = p->next)
             fn(p->key,p->data,ctx);
 }
 void printhashmap(void (*printdata)(Type data)) {
     printf("cap = %ld, len = %ld\n", ht.cap, ht.len);
     for (Node **itr = ht.ptr; itr < ht.ptr + ht.cap; itr++)
-        if (*itr != 0) printlist(*itr,printdata);
+        if (*itr) printlist(*itr,printdata);
 }
 #endif
