@@ -2,8 +2,7 @@
 /* By: vnammour */
 #include <stdio.h>
 #include <stdlib.h>
-#define LL_DATA_TYPE
-typedef struct LLNode* LLType;
+#define LL_DATA_TYPE struct LLNode*
 #define HASHMAP_IMPLEMENTATION
 #include "../hashmap.h"
 void output(LLNode *list, int index) {

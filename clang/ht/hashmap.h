@@ -66,8 +66,7 @@ void set(int key, LLType data) {
     ++ht.len;
 }
 bool get(int key, LLType *out_data) {
-    int hashkey = hash(key);
-    LLNode *itr = ht.ptr[hashkey];
+    LLNode *itr = ht.ptr[hash(key)];
     while(itr != NULL) {
         if (itr->key == key) {
             if (out_data != NULL) *out_data = itr->data;
@@ -78,8 +77,7 @@ bool get(int key, LLType *out_data) {
     return false;
 }
 bool rm(int key) {
-    int hashkey = hash(key);
-    bool isremoved = ll_pluck(&ht.ptr[hashkey],key,0); 
+    bool isremoved = ll_pluck(&ht.ptr[hash(key)],key,0); 
     if (isremoved) --ht.len;
     return isremoved;
 }

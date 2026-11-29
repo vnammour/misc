@@ -2,9 +2,11 @@
 /* By: vnammour */
 #ifndef LINKEDLIST_H
 #define LINKEDLIST_H
+struct LLNode;
 #ifndef LL_DATA_TYPE
-typedef int LLType;
+#define LL_DATA_TYPE int
 #endif
+typedef LL_DATA_TYPE LLType;
 typedef struct LLNode {
     int key;
     LLType data;
@@ -34,7 +36,7 @@ LLNode *ll_push_back(LLNode *head, int key, LLType data) {
     LLNode *curr = head;
     while (curr->next) curr = curr->next;
     curr->next = n;
-    return n;
+    return head;
 }
 /*LLNode ll_push_back(LLNode **head, int key, LLType data) {
     if (!head) return;
@@ -61,13 +63,25 @@ bool ll_pluck(LLNode **head, int key, LLType *out_data) {
 }
 void ll_free(LLNode **head, void (*free_data)(LLType data)) {
     if (!head) return;
+    LLNode *curr = *head;
+    while (curr) {
+        LLNode *next = curr->next;
+        if (free_data != NULL) free_data(curr->data);
+        free(curr);
+        curr = next;
+    }
+    *head = NULL;
+}
+// Above, I avoid updating *head each iteration, and just once at end.
+/*void ll_free(LLNode **head, void (*free_data)(LLType data)) {
+    if (!head) return;
     while (*head != NULL) {
         LLNode *next = (*head)->next;
         if (free_data != NULL) free_data((*head)->data);
         free(*head);
         *head = next;
     }
-}
+}*/
 void ll_print(const LLNode *head, void (*print_data)(LLType data)) {
     for (; head != 0; head = head->next) {
         if (print_data != NULL) {
@@ -77,8 +91,8 @@ void ll_print(const LLNode *head, void (*print_data)(LLType data)) {
         } else {
             printf("[%d]->", head->key);
         }
-        printf("nil\n");
     }
+    printf("nil\n");
 }
 #endif
 /*
