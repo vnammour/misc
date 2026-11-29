@@ -7,10 +7,10 @@ typedef struct Node* Type;
 #include "../hashmap.h"
 void printnode(Node *node) {
     while (node != 0) {
-        printf("%d->", node->key);
+        printf("[%d]->", node->key);
         node = node->next;
     }
-    printf("//");
+    printf("~/");
 }
 void freenode(Node *node) {
     while (node != 0) {
