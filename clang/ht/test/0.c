@@ -18,23 +18,23 @@ void printnode(LLNode *list) {
     }
     printf("nil");
 }
-int main(int argc, char *argv[])
+int main()
 {
     int arr[] = {0,10,11,12,13,10,10,11,22};
     int len = sizeof(arr)/sizeof(*arr);
-    init(16);
+    hm_init(-16);
     int sum = 22;
     for (int i = 0; i < len; i++) {
         int comp = sum - arr[i];
         LLNode *list = 0;
-        if (get(arr[i],&list)) {
+        if (hm_get(arr[i],&list)) {
             list = ll_push_back(list,i,0);
         } else {
             list = ll_push_front(list,i,0);
-            set(arr[i],list);
+            hm_set(arr[i],list);
         }
         LLNode *existing = 0;
-        if (get(comp,&existing))
+        if (hm_get(comp,&existing))
             output(existing,i);
     }
     printf("\n");
