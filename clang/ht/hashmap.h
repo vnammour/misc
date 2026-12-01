@@ -2,7 +2,6 @@
 /* By: Tia Nammour */
 #ifndef HASHMAP_H
 #define HASHMAP_H
-#include <stdlib.h>
 #include <stdbool.h>
 #include "linkedlist.h"
 typedef struct {
@@ -22,18 +21,23 @@ void hm_print(void (*fn)(const LLType data));
 #endif
 #ifdef HASHMAP_IMPLEMENTATION
 #define LINKEDLIST_IMPLEMENTATION
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
 #include "linkedlist.h"
 static HashMap ht;
 size_t hm_len(void) { return ht.len; }
 size_t hm_cap(void) { return ht.cap; }
 void hm_init(size_t cap) {
-    int initial_cap = (int) cap;
+    if (cap == 0) cap = 16;
+    ht.ptr = calloc(cap, sizeof *ht.ptr);
+    if (!ht.ptr) {
+        ht.cap = 0, ht.len = 0;
+        return;
+    }
     ht.len = 0;
-    ht.cap = (size_t)(initial_cap <= 0 ? 16 : initial_cap);
-    printf("cap = %zu\n", ht.cap);
-    ht.ptr = calloc(ht.cap,sizeof(LLNode*));
+    ht.cap = cap;
 }
-#include <stdint.h>
 // Knuth's 32-bit multiplicative hash.
 inline static int hash(int data) {
     static const uint32_t GOLDEN_RATIO_PRIME = 2654435761U;
@@ -43,7 +47,7 @@ inline static int hash(int data) {
 inline static void rehash() {
     size_t old_cap = ht.cap;
     size_t new_cap = 2 * old_cap;
-    LLNode **temp = calloc(ht.cap,sizeof *temp);
+    LLNode **temp = calloc(new_cap,sizeof *temp);
     if (!temp) return;
     ht.cap = new_cap;
     for (size_t i = 0; i < old_cap; i++) {
@@ -73,7 +77,7 @@ void hm_set(int key, LLType data) {
         itr = itr->next;
     }
     LLNode *n = ll_push_front(ht.ptr[hashkey],key,data);
-    if (n) {
+    if (n != ht.ptr[hashkey]) {
         ht.ptr[hashkey] = n;
         ++ht.len;
     }
@@ -97,6 +101,7 @@ bool hm_rm(int key) {
     return isremoved;
 }
 void hm_clear(void (*fn)(LLType data)) {
+    if (!ht.ptr) return;
     for (LLNode **ptr = ht.ptr; ptr < ht.ptr + ht.cap; ptr++)
         ll_free(ptr,fn);
     ht.len = 0;
@@ -104,6 +109,7 @@ void hm_clear(void (*fn)(LLType data)) {
 void hm_destroy(void (*fn)(LLType data)) {
     hm_clear(fn);
     free(ht.ptr);
+    ht.ptr = 0;
     ht.cap = 0;
 }
 void hm_foreach(void (*fn)(int key, LLType data, void *ctx), void *ctx) {
@@ -114,6 +120,7 @@ void hm_foreach(void (*fn)(int key, LLType data, void *ctx), void *ctx) {
 }
 void hm_print(void (*fn)(LLType data)) {
     printf("cap = %zu, len = %zu\n", ht.cap, ht.len);
+    if (!ht.ptr) return;
     for (LLNode **itr = ht.ptr; itr < ht.ptr + ht.cap; itr++)
         ll_print(*itr,fn);
 }
