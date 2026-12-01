@@ -12,29 +12,58 @@ typedef struct Link {
 #define min(a,b) (a) < (b) ? (a) : (b)
 #define max(a,b) (a) > (b) ? (a) : (b)
 void printlink(int key, Link *data, void *ctx) {
-    printf("[%d%s
+    printf("[%d%s", key, data != 0 ? ": (" : "");
+    while (data) {
+        printf("%d%s", data->data, data->next != 0 ? "->" : ")");
+        data = data->next;
+    }
+    printf("]\n");
 }
-int main(int argc, char *argv[])
-{
-    int arr[] = {4,4};//5,8,10,13,-1,0,4,5,10,13};
+int main(int argc, char *argv[]) {
+    int arr[] = {1,1,1,8,10,13,-1,0,4,5,10,13};
     int len = (int) sizeof(arr)/sizeof(*arr);
-    int sum = 9;
     hm_init(16);
-    Link **node = malloc(sizeof *node);
+    Link *node = 0;
     for (int i = 0; i < len; i++) {
-        int comp = sum - arr[i];
         Link *n = malloc(sizeof *n);
-        n->data = i;
-        n->next = 0;
-        if (hm_get(arr[i],node)) {
-            printf("getting...\n");
-            while (*node) node = &(*node)->next;
-            *node = n;
+        n->data = i, n->next = 0;
+        if (hm_get(arr[i],&node)) {
+            Link **curr = &node;
+            while (*curr) curr = &(*curr)->next;
+            *curr = n;
         }
         else {
             printf("setting...\n");
             hm_set(arr[i],n);
         }
     }
+printf("foreach part...\n");
+    hm_foreach(printlink,0);
+}
+int main2(int argc, char *argv[]) {
+    int arr[] = {4,4,4,8,10,13,-1,0,4,5,10,13};
+    int len = (int) sizeof(arr)/sizeof(*arr);
+    int sum = 9;
+    hm_init(16);
+    Link *node;
+    for (int i = 0; i < len; i++) {
+        int comp = sum - arr[i];
+        Link *n = malloc(sizeof *n);
+        n->data = i;
+        n->next = 0;
+        if (hm_get(arr[i],&node)) {
+            Link *p;
+            for (p = node->next; p != 0; node = p, p = p->next);
+            node->next = n;
+        }
+        else {
+            printf("setting...\n");
+            hm_set(arr[i],n);
+        }
+
+        Link *res = 0;
+        // if (hm_get(comp,&res))
+    }
+printf("foreach part...\n");
     hm_foreach(printlink,0);
 }
