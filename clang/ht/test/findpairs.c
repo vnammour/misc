@@ -54,6 +54,7 @@ int main(int argc, char *argv[]) {
     }
     printf("\nforeach part...\n");
     hm_foreach(printlink,0);
+    hm_destroy((void*)free);
 }
 int main2(int argc, char *argv[]) {
     int arr[] = {4,4,4,8,10,13,-1,0,4,5,10,13};
