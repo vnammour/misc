@@ -20,14 +20,29 @@ void printlink(int key, Link *data, void *ctx) {
     printf("]\n");
 }
 int main(int argc, char *argv[]) {
-    int arr[] = {1,1,1,8,10,13,-1,0,4,5,10,13};
+    int arr[] = {1,1,1,8,10,13,-1,0,4,5,10,13,1};
     int len = (int) sizeof(arr)/sizeof(*arr);
+    int sum = 1;
     hm_init(16);
-    Link *node = 0;
     for (int i = 0; i < len; i++) {
         Link *n = malloc(sizeof *n);
         n->data = i, n->next = 0;
-        if (hm_get(arr[i],&node)) {
+        Link *node = 0;
+        // with push front
+        hm_get(arr[i], &node);
+        n->next = node;
+        hm_set(arr[i], n);
+
+        // find sum pairs...
+        node = 0;
+        int comp = sum - arr[i];
+        if(hm_get(comp,&node)) {
+            printlink(i,node,0);
+        }
+
+        // with push back.
+        /*if (hm_get(arr[i],&node)) {
+            // push back
             Link **curr = &node;
             while (*curr) curr = &(*curr)->next;
             *curr = n;
@@ -35,9 +50,9 @@ int main(int argc, char *argv[]) {
         else {
             printf("setting...\n");
             hm_set(arr[i],n);
-        }
+        }*/
     }
-printf("foreach part...\n");
+    printf("\nforeach part...\n");
     hm_foreach(printlink,0);
 }
 int main2(int argc, char *argv[]) {
