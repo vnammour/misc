@@ -6,7 +6,6 @@
 typedef struct {
     size_t len, cap;
 } Header;
-static size_t num_allocs = 0;
 #define INITIAL_CAPACITY 256
 // #define length(arr) do { size_t len = ((Header*)arr-1)->len; return len; } while(0)
 #define length(arr) (arr != 0 ? ((Header*)arr-1)->len : 0)
@@ -27,7 +26,6 @@ do {\
         if (header->len >= header->cap) {\
             size_t new_cap = 2 * header->cap;\
             header = realloc(header,sizeof(*arr) * new_cap + sizeof *header);\
-            ++num_allocs;\
             if (header) {\
                 header->cap = new_cap;\
                 arr = (void*)(header+1);\
@@ -55,5 +53,4 @@ int main()
         printf("nums[%zu] = %d\n", index, nums[index]);
     }
     printf("length = %zu, capacity = %zu\n", length(nums), capacity(nums));
-    printf("num of reallocations = %zu\n", num_allocs);
 }
