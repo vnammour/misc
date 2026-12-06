@@ -1,26 +1,21 @@
-/* Tue Sep  1 04:04:53 PM IDT 2026 */
-/* By: vnammour */
+/* Sun Dec  6 02:12:45 AM IST 2026 */
+/* By: Tia Nammour */
 #include <stdio.h>
 void swap(int *p, int *q) {
     int temp = *p;
-    *p = *q;
-    *q = temp;
-}
-void singlepass(int *a, int n) {
-    int *p = a, *q = a;
-    while (p < a + n && q < a + n) {
-        while (p < a + n && *p != 0) ++p;
-        q = p + 1;
-        while (q < a + n && *q == 0) ++q;
-        if (q < a + n) swap(p++,q++);
-    }
+    *p = *q, *q = temp;
 }
 int main(int argc, char *argv[])
 {
-    int a[] = {1,0,0,0,0,0,12,0,0,0,3,0,0,4};
-    int len = sizeof(a)/sizeof(a[0]);
-    singlepass(a,len);
-    printf("{");
+    int arr[] = {-1,-2,0,0,0,0,1,12,0,3,4,0,0,15};
+    int len = sizeof(arr)/sizeof(*arr);
+    int *p = arr, *q = arr;
+    while (q < arr + len) {
+        while (p < arr + len && *p != 0) p++;
+        q = p + 1;
+        while (q < arr + len && *q == 0) q++;
+        if (q < arr + len) swap(p++,q);
+    }
     for (int i = 0; i < len; i++)
-        printf("%d%s", a[i], i == len-1 ? "}\n" : ",");
+        printf("%d%c", arr[i], i == len - 1 ? '\n' : ',');
 }
