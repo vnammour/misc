@@ -1,6 +1,7 @@
 /* Sat Dec  5 02:37:18 PM IST 2026 */
 /* By: vnammour */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 typedef struct {
@@ -12,7 +13,7 @@ typedef struct {
 StringView init(const char *str) {
     return (StringView){
         .data = str,
-        .len = strlen(str),
+        .len = str != 0 ? strlen(str): 0,
     };
 }
 #define SV_FMT "%.*s"
@@ -44,8 +45,44 @@ StringView sv_chop_by_delim(StringView *sv, char delim) {
     const char *p = sv->data;
     while (sv->len > 0 && sv->data[0] != delim) sv->data++,sv->len--;
     len -= sv->len;
-    if (sv->data[0] == delim) sv->data++, sv->len--;
+    if (sv->len > 0 && sv->data[0] == delim) sv->data++, sv->len--;
     return (StringView) {.data = p, .len = len};
+}
+
+StringView sv_chop_by_type(StringView *sv, int (*f)(int)) {
+    size_t len = sv->len;
+    const char *p = sv->data;
+    while (sv->len > 0 && !f(sv->data[0])) sv->data++, sv->len--;
+    len -= sv->len;
+    if (sv->len > 0 && f(sv->data[0])) sv->data++, sv->len--;
+    return (StringView) {.data = p, .len = len};
+}
+
+int sv_compare(StringView *sv1, StringView *sv2) {
+    size_t len = sv1->len < sv2->len ? sv1->len : sv2->len;
+    for (size_t i = 0; i < len; i++)
+        if (sv1->data[i] != sv2->data[i])
+            return sv1->data[i] - sv2->data[i];
+    return sv1->len - sv2->len;
+}
+int main(int argc, char *argv[])
+{
+    FILE *fp = fopen(__FILE__,"rb");
+    if (fp == NULL) {printf("FILE NOT FOUND\n"); return 0;}
+    // fseek, ftell
+    size_t capacity = 1024 * 1024;
+    char *buffer = malloc(capacity);
+    size_t size = fread(buffer,1,capacity,fp);
+    buffer[size < capacity ? size : size -1] = '\0';
+    StringView s = {.len = size, .data = buffer};
+    size_t line_count = 0;
+    while (s.len > 0) {
+        // StringView line = sv_chop_by_delim(&s, '\n');
+        StringView line = sv_chop_by_type(&s, isspace);
+        ++line_count;
+        if (line.len > 0) printf("|"SV_FMT"|\n", SV_Arg(line));
+    }
+    printf("line_count = %ld\n", line_count);
 }
 void test1() {
     const char *str = "        hello, world!         ";
@@ -84,8 +121,5 @@ void test3() {
     fclose(fp);
 }
 int getLine(char *s, int lim) {
-}
-int main(int argc, char *argv[])
-{
-    test3();
+    return 0;
 }
