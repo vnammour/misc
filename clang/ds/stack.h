@@ -8,16 +8,27 @@
 typedef struct {
     size_t len;
     size_t cap;
+    size_t perunit;
     void *bufp;
-} Header;
-Header *init(size_t n);
-typedef Header Stack;
+} VJN_Stack_Header;
+typedef VJN_Stack_Header Stack;
+Stack *init(size_t n, size_t size);
+inline static size_t stack_length(Stack *s) {
+    return s != NULL ? s->len : 0;
+}
+inline static size_t stack_capacity(Stack *s) {
+    return s != NULL ? s->cap : 0;
+}
+inline static bool stack_isempty(Stack *s) {
+    return s == NULL || s->len == 0;
+}
 #endif
 #ifdef VJN_STACK_IMPLEMENTATION
-Header *init(size_t n) {
-    Header *header = malloc(sizeof *header + n);
+VJN_Stack_Header *init(size_t n, size_t size) {
+    VJN_Stack_Header *header = malloc(sizeof *header + n * size);
     if (!header) return NULL;
     header->len = 0, header->cap = n;
+    header->perunit = size;
     header->bufp = header + 1;
     return header;
 }
@@ -37,6 +48,16 @@ Header *init(size_t n) {
         typedef typeof(value_ptr) type;\
         type bufp = (type) header->bufp;\
         *value_ptr = bufp[--header->len];\
+        ok = true;\
+    }\
+    ok;\
+})
+#define top(header,value_ptr) ({\
+    bool ok = false;\
+    if (header && header->len > 0) {\
+        typedef typeof(value_ptr) type;\
+        type bufp = (type) header->bufp;\
+        *value_ptr = bufp[header->len-1];\
         ok = true;\
     }\
     ok;\
