@@ -10,8 +10,9 @@ int main(int argc, char *argv[])
 {
     char *str = "a,b,c,d,e,f";
     size_t len = strlen(str);
+    printf("len = %ld\n", len);
     StringView s = sv(str);
-    Stack *one = init(len,sizeof(char));
+    Stack *one = init(len,sizeof(StringView));
     Stack *nums = init(len,sizeof(int));
     // Stack *two = init(len,sizeof(char));
     // Stack *three = init(len,sizeof(char));

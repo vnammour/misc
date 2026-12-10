@@ -1,86 +1,52 @@
-/* Tue Dec  8 10:02:03 PM IST 2026 */
+/* Wed Dec  9 11:42:46 PM IST 2026 */
 /* By: Tia Nammour */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include <ctype.h>
-#include "dynamicarray.h"
-#define VJN_STRINGVIEW_IMPLEMENTATION
-#include "stringview.h"
 #define VJN_STACK_IMPLEMENTATION
 #include "stack.h"
-
-typedef struct {
-    unsigned int index, num;
-} Pair;
-
-int is_a_bracket_or_digit(int c) {
-    return c == '[' || isdigit(c);
-}
-int is_opening_bracket(int c) {
-    return c == '[';
-}
-// [ab3[cd]ef2[ab]]
-// 0123456789012345
-// I can define a struct that stores a pair of integers,
-// the number preceding a '[' and the index of the latter.
+#include "dynamicarray.h"
 int main(int argc, char *argv[])
 {
-    char *s = "xy[ab3[cd]ef2[ab]]lmn";
-    StringView *arr = 0;
-    StringView input = sv(s);
-    Stack *sviews = init(input.len,sizeof(StringView));
-    Stack *nums = init(input.len, sizeof(int));
-    // sv_print(&input);
-    // StringView temp;
-    while (input.len > 0) {
-        int num = 1;
-        StringView temp = sv_chop_by_type(&input,is_opening_bracket);
-        // process temp for digits, keeping in mind that a number not followed by
-        // '[' is just a regular character.
-        if (temp.len == 0) num = 1;
-        else {
-            if (isdigit(temp.data[temp.len-1])) {
-                int i;
-                for (i = 0; i < temp.len && !isdigit(temp.data[i]); i++);
-                while (i < temp.len) {
-                    num *= 10;
-                    num += (temp.data[i++] - '0');
-                }
-                temp = sv_chop_by_type(&temp,isdigit);
+    char *s = "xy3[ab3[cdef2[ab]]fyc]lmn";
+    int len = input.len;
+    Stack *nums = init(len, sizeof(int));
+    push(nums,1);
+    Stack *buf = init(len,sizeof(int));
+    char *out = 0;
+    bool done = false;
+    char *p = s;
+    while (!done) {
+        int num = 0;
+        for (; p < s + len && !isdigit(*p) && *p != '['; ++p);
+        if (isdigit(*p)) {
+            int start_index = p - s;
+            while (p < s + len && isdigit(*p)) p++;
+            if (p < s + len && *p == '[') {
+                int end_index = p - s;
+                for (; start_index < end_index; start_index++)
+                    num = 10 * num + s[start_index] - '0';
+                int prev = 1;
+                if (top(nums,&prev)) num *= prev;
+                push(nums,num);
             }
         }
-        // sv_print(&temp);
-        push(nums,num);
-        push(sviews,temp);
-    }
-    printf("length(nums) = %ld, length(sviews) = %ld\n",
-            stack_length(nums), stack_length(sviews));
-    Stack *final = init(input.len,sizeof(StringView));
-    if (final == 0) return 0;
-    while (!stack_isempty(sviews)) {
-        StringView temp;
-        pop(sviews,&temp);
-        // sv_print(&temp);
-        int num;
-        if (!pop(nums,&num)) num = 1;
-        while (temp.len > 0) {
-            StringView x = sv_chop_by_delim(&temp,']');
-            // sv_print(&x);
-            if (x.len > 0) {
-                while(num-- > 0) {
-                    printf("pushing x...\n");
-                    sv_print(&x);
-                    push(final,x);
-                }
-            }
-            printf("length of final = %ld\n", stack_length(final));
+        if (*p == '[') {
+            int i = p - s;
+            push(buf,i);
+            ++p;
         }
-    }
-    // printf("length of final = %ld\n", stack_length(final));
-    while (!stack_isempty(final)) {
-        StringView temp;
-        pop(final,&temp);
-        sv_print(&temp);
+        if (*p == ']') {
+            int index;
+            int end = p - s;
+            pop(buf,&index);
+            int count;
+            pop(nums,&count);
+            while (count-- > 0) {
+                for (; index < end; ++index)
+                    put(out,s[index]);
+            }
+        }
+        if (p >= s + len) done = true;
     }
 }

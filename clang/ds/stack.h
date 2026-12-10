@@ -2,11 +2,13 @@
 /* By: Tia Nammour */
 #ifndef VJN_STACK_H
 #define VJN_STACK_H
+#include <stdalign.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 typedef struct {
-    size_t len;
+    alignas(max_align_t) size_t len;
     size_t cap;
     size_t perunit;
     void *bufp;
@@ -21,16 +23,6 @@ inline static size_t stack_capacity(Stack *s) {
 }
 inline static bool stack_isempty(Stack *s) {
     return s == NULL || s->len == 0;
-}
-#endif
-#ifdef VJN_STACK_IMPLEMENTATION
-VJN_Stack_Header *init(size_t n, size_t size) {
-    VJN_Stack_Header *header = malloc(sizeof *header + n * size);
-    if (!header) return NULL;
-    header->len = 0, header->cap = n;
-    header->perunit = size;
-    header->bufp = header + 1;
-    return header;
 }
 #define push(header,value) ({\
     bool ok = false;\
@@ -62,4 +54,14 @@ VJN_Stack_Header *init(size_t n, size_t size) {
     }\
     ok;\
 })
+#endif
+#ifdef VJN_STACK_IMPLEMENTATION
+VJN_Stack_Header *init(size_t n, size_t size) {
+    VJN_Stack_Header *header = malloc(sizeof *header + n * size);
+    if (!header) return NULL;
+    header->len = 0, header->cap = n;
+    header->perunit = size;
+    header->bufp = header + 1;
+    return header;
+}
 #endif
