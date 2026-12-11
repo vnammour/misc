@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
 {
     // char *input = "xy3[ab3[cdef2[ab]fx]fyc]lmn";
     // char *input = "[ab3[cd2[ef]lm]xy]";
-    char *s = "2[ab2[xy]c]";
+    char *s = "3[cd2[ef]ab]";
     char *p = s;
     size_t len = strlen(s);
     Stack *packets = init(len, sizeof(Packet));
@@ -33,6 +33,7 @@ int main(int argc, char *argv[])
         if (isdigit(*p)) {
             Packet k;
             k.a = p - s;
+            k.sp = 0;
             int count = 0;
             char *t = p;
             while (isdigit(*++p) && p < s + len);
@@ -40,8 +41,8 @@ int main(int argc, char *argv[])
                 count = count * 10 + (*t - '0');
             k.repeat = count;
             push(packets,k);
-        }
-        if (*p == '[') {
+            continue;
+        } else if (*p == '[') {
             Packet k;
             top(packets,&k);
             k.b = p - s;
@@ -51,9 +52,7 @@ int main(int argc, char *argv[])
             pop(packets,&k);
             k.c = p - s;
             Packet prev;
-            // if (stack_length(packets) > 1) {
-                pop(packets,&prev);
-            // }
+            pop(packets,&prev);
             int plen = prev.sp != 0 ? strlen(prev.sp) : 0;
             k.sp = malloc(k.repeat * (k.c - k.b - 1 + plen) + 1);
             int repeat = k.repeat;
