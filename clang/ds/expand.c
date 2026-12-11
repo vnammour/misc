@@ -11,15 +11,22 @@ typedef struct {
     int repeat;
     char *sp;
 } Packet;
+void printpacket(Packet *p) {
+    printf("a = %d, b = %d, c = %d\n", p->a, p->b, p->c);
+    printf("repeat = %d\n", p->repeat);
+    printf("%s\n", p->sp != 0 ? p->sp : "NULL");
+}
 int main(int argc, char *argv[])
 {
     // char *input = "xy3[ab3[cdef2[ab]fx]fyc]lmn";
     // char *input = "[ab3[cd2[ef]lm]xy]";
-    char *s = "3[cd2[ef]ab]";
+    char *s = "ab[victor]3[cd2[ef]ab]xy";
     char *p = s;
     size_t len = strlen(s);
+    if (len == 0) return 0;
     Stack *packets = init(len, sizeof(Packet));
-    // get prefix part
+    Stack *processed = init(len, sizeof(Packet));
+    // get prefix if any
     char *prefix = 0;
     while (p < s + len && *p != '[' && !isdigit(*p)) ++p;
     if (p != s) {
@@ -28,57 +35,101 @@ int main(int argc, char *argv[])
         for (char *t = s; t < p && (*q = *t); t++, q++);
         *q = 0;
     }
+    // get suffix if any
+    char *suffix = 0;
+    p = s + len - 1;
+    int i = 0;
+    while (p > s && *p != ']') --p, ++i;
+    ++p;
+    if (p < s + len) {
+        len = p - s;
+        suffix = malloc(i+1);
+        char *q = suffix;
+        while ((*q++ = *p++));
+    }
+    if (prefix != 0) printf("%s\n", prefix);
+    p = s;
     while (p < s + len) {
-        // Packet k = {.a = -1, .b = -1, .c = -1, .sp = 0};
         if (isdigit(*p)) {
             Packet k;
             k.a = p - s;
             k.sp = 0;
-            int count = 0;
+            k.repeat = 0;
             char *t = p;
             while (isdigit(*++p) && p < s + len);
             for (; t < p; t++)
-                count = count * 10 + (*t - '0');
-            k.repeat = count;
+                k.repeat = k.repeat * 10 + (*t - '0');
             push(packets,k);
             continue;
         } else if (*p == '[') {
             Packet k;
-            top(packets,&k);
+            pop(packets,&k);
             k.b = p - s;
             push(packets,k);
         } else if (*p == ']') {
-            Packet k;
-            pop(packets,&k);
-            k.c = p - s;
-            Packet prev;
-            pop(packets,&prev);
-            int plen = prev.sp != 0 ? strlen(prev.sp) : 0;
-            k.sp = malloc(k.repeat * (k.c - k.b - 1 + plen) + 1);
-            int repeat = k.repeat;
-            int i = 0;
-            char *t = k.sp;
-            while (repeat-- > 0) {
-                if (prev.sp != 0) {
-                    char *q = s + k.b + 1;
-                    while (q < s + prev.a) *t++ = *q++;
-                    strncpy(t,prev.sp,plen);
-                    t += plen;
-                    q = s + prev.c + 1;
-                    while(q < s + k.c) *t++ = *q++;
+            Packet curr;
+            pop(packets,&curr);
+            printf("curr: ");
+            printpacket(&curr);
+            bool isnested = !stack_isempty(packets);
+            if (isnested) {
+                if (curr.sp != 0) {
+                    Packet prev;
+                    pop(packets,&prev);
+                    prev.c = p - s;
+                    printf("prev: ");
+                    printpacket(&prev);
+                    int cap = 0;
+                    cap += curr.a - prev.b - 1;
+                    cap += strlen(curr.sp);
+                    cap += prev.c - curr.c - 1;
+                    ++cap;
+                    printf("cap = %d\n", cap);
+                    cap *= prev.repeat;
+                    prev.sp = malloc(cap);
+                    char *t = prev.sp;
+                    while (prev.repeat-- > 0) {
+                        char *q = s + prev.b + 1;
+                        while (q < s + curr.a)
+                            *t++ = *q++;
+                        q = curr.sp;
+                        while ((*t++ = *q++));
+                        --t;
+                        q = s + curr.c + 1;
+                        while (q < s + prev.c)
+                            *t++ = *q++;
+                    }
+                    *t = 0;
+                    free(curr.sp);
+                    push(packets,prev);
                 } else {
-                    char *q = s + k.b + 1;
-                    while (q < s + k.c) *t++ = *q++;
+                    curr.c = p - s;
+                    curr.sp = malloc(curr.repeat * (curr.c - curr.b - 1) + 1);
+	                char *t = curr.sp;
+                    // printf("curr.repeat = %d\n", curr.repeat);
+	                while (curr.repeat-- > 0) {
+	                    char *q = s + curr.b + 1;
+	                    while (q < s + curr.c) *t++ = *q++;
+	                }
+	                *t = 0;
+	                printf("%s\n", curr.sp);
+	                push(packets,curr);
                 }
-                printf("%s\n", k.sp);
             }
-            *t = 0;
-            push(packets,k);
+            else { // not a nexted expression
+                // Stack *target = curr.sp == 0 ? packets : processed;
+            }
         }
         ++p;
     }
+            // pop(packets,&prev);
+            // int plen = prev.sp != 0 ? strlen(prev.sp) : 0;
+            // k.sp = malloc(k.repeat * (k.c - k.b - 1 + plen) + 1);
     Packet out;
-    pop(packets,&out);
-    printf(">%s<\n", out.sp);
+    while (!stack_isempty(packets)) {
+        pop(packets,&out);
+        printf(">%s<\n", out.sp);
+    }
+    if (suffix != 0) printf("%s\n", suffix);
     return 0;
 }
