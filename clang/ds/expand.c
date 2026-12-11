@@ -18,9 +18,7 @@ void printpacket(Packet *p) {
 }
 int main(int argc, char *argv[])
 {
-    // char *input = "xy3[ab3[cdef2[ab]fx]fyc]lmn";
-    // char *input = "[ab3[cd2[ef]lm]xy]";
-    char *s = "ab[victor]3[cd2[ef]ab]xy";
+    char *s = "1[ab2[cd2[ef]]]";
     char *p = s;
     size_t len = strlen(s);
     if (len == 0) return 0;
@@ -69,22 +67,22 @@ int main(int argc, char *argv[])
         } else if (*p == ']') {
             Packet curr;
             pop(packets,&curr);
-            printf("curr: ");
-            printpacket(&curr);
+            // printf("curr: ");
+            // printpacket(&curr);
             bool isnested = !stack_isempty(packets);
             if (isnested) {
                 if (curr.sp != 0) {
                     Packet prev;
                     pop(packets,&prev);
                     prev.c = p - s;
-                    printf("prev: ");
-                    printpacket(&prev);
+                    // printf("prev: ");
+                    // printpacket(&prev);
                     int cap = 0;
                     cap += curr.a - prev.b - 1;
                     cap += strlen(curr.sp);
                     cap += prev.c - curr.c - 1;
                     ++cap;
-                    printf("cap = %d\n", cap);
+                    // printf("cap = %d\n", cap);
                     cap *= prev.repeat;
                     prev.sp = malloc(cap);
                     char *t = prev.sp;
@@ -112,11 +110,10 @@ int main(int argc, char *argv[])
 	                    while (q < s + curr.c) *t++ = *q++;
 	                }
 	                *t = 0;
-	                printf("%s\n", curr.sp);
+	                // printf("%s\n", curr.sp);
 	                push(packets,curr);
                 }
-            }
-            else { // not a nexted expression
+            } else { // not a nexted expression
                 // Stack *target = curr.sp == 0 ? packets : processed;
             }
         }
