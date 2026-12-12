@@ -10,7 +10,7 @@ typedef struct {
     int count;
     char *s;
 } Packet;
-// output, out, cap, needed
+// holder, curr, cap, needed
 char *secure_capacity(char *s, char **p, size_t *cap, size_t needed) {
 	if (s + *cap - *p < needed) {
 	    int pos = *p - s;
@@ -31,9 +31,8 @@ int main(int argc, char *argv[])
 {
     // output string
     size_t capacity = 1024;
-    char *holder = 0;
-    char *output = malloc(capacity);
-    char *out = output;
+    char *holder = malloc(capacity);
+    char *curr = holder;
     char *s = "ab2[cd2[ef]gh2[xy]l]ij";
     char *p = s;
     size_t len = strlen(s);
@@ -46,8 +45,8 @@ int main(int argc, char *argv[])
                 ++p;
             }
             Packet packet;
-            packet.s = 0;
             packet.count = num;
+            packet.s = 0;
             push(packets,packet);
         } else if (*p == '[') {
             Packet packet;
@@ -64,42 +63,39 @@ int main(int argc, char *argv[])
             Packet packet;
             pop(packets,&packet);
             int len = strlen(packet.s);
-            int hlen = holder == 0 ? 0 : strlen(holder);
+            int hlen = curr == 0 ? 0 : strlen(curr);
             int cap = packet.count * (len + hlen) + 1;
-            char *str = malloc(cap);
-            char *t = str;
+            holder = secure_capacity(holder,&curr,&capacity,cap);
             printf("count = %d, packet.s = >%s<, cap = %d\n", packet.count, packet.s, cap);
-            while (packet.count-- > 0) {
-                char *q = packet.s;
-                while (*t = *q) ++t,++q;
-                q = holder;
-                while (q < holder + hlen)
-                    *t++ = *q++;
+            char *t;
+            if (stack_isempty(packets)) {
+                // I want to use packet.s to prepare string
+                t = malloc(cap);
+                while (packet.count-- > 0) {
+                    char *q = packet.s;
+                    while ((*t = *q)) ++t, ++q;
+                }
+            } else {
+	            t = curr;
+	            while (packet.count-- > 0) {
+	                char *q = packet.s;
+	                while ((*t = *q)) ++t,++q;
+	            }
+	            *t = '\0';
             }
-            *t = '\0';
-            printf("str = >%s<\n", str);
             free(packet.s);
-            free(holder);
-            holder = str;
+            if (stack_isempty(packets)) curr = t;
         } else if (islower(*p)) {
             char *t = p;
             while (++p < s + len && islower(*p));
             int cap = p - t + 1;
-            if (stack_isempty(packets)) {
-                output = secure_capacity(output, &out, &capacity, cap);
-                while (t < p) *out++ = *t++;
-                *out = '\0';
-            } else {
-                int len = strlen(holder);
-                char *temp = realloc(holder, strlen(holder) + cap);
-                if (temp != NULL) holder = temp;
-                char *q = holder + len;
-                while (t < p) *q++ = *t++;
-                *q = '\0';
-            }
+            bool isempty = stack_isempty(packets);
+            holder = secure_capacity(holder,&curr,&capacity,cap);
+            char *q = curr + strlen(curr);
+            while (t < p) *q++ = *t++;
+            *q = 0;
+            if (isempty) curr = q;
         }
     }
-    *out = '\0';
-    printf("out:\n");
-    printf("%s\n", output);
+    printf("%s\n", holder);
 }
