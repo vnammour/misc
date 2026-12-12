@@ -34,7 +34,7 @@ int main(int argc, char *argv[])
     char *holder = 0;
     char *output = malloc(capacity);
     char *out = output;
-    char *s = "ab1[cd2[ef]gh]ij";
+    char *s = "ab2[cd2[ef]gh2[xy]l]ij";
     char *p = s;
     size_t len = strlen(s);
     Stack *packets = init(len,sizeof(Packet));
@@ -79,17 +79,8 @@ int main(int argc, char *argv[])
             *t = '\0';
             printf("str = >%s<\n", str);
             free(packet.s);
-            packet.s = str;
-            free(holder); holder = 0;
-            if (stack_isempty(packets)) {
-                output = secure_capacity(output,&out,&capacity,cap);
-                strcpy(out,packet.s);
-                out += strlen(packet.s);
-                *out = '\0';
-                free(packet.s);
-            } else {
-                holder = packet.s;
-            }
+            free(holder);
+            holder = str;
         } else if (islower(*p)) {
             char *t = p;
             while (++p < s + len && islower(*p));
