@@ -27,13 +27,15 @@ void printpacket(Packet *p) {
     printf("count = %d\n", p->count);
     printf(">%s<\n", p->s);
 }
+char* decodeString(char* s) {
+}
 int main(int argc, char *argv[])
 {
     // output string
     size_t capacity = 1024;
     char *holder = malloc(capacity);
     char *curr = holder;
-    char *s = "ab2[cd2[ef]gh2[xy]l]ij";
+    char *s = "ab2[cd2[ef]xy]gh";
     char *p = s;
     size_t len = strlen(s);
     Stack *packets = init(len,sizeof(Packet));
@@ -67,34 +69,40 @@ int main(int argc, char *argv[])
             int cap = packet.count * (len + hlen) + 1;
             holder = secure_capacity(holder,&curr,&capacity,cap);
             printf("count = %d, packet.s = >%s<, cap = %d\n", packet.count, packet.s, cap);
-            char *t;
+            char *t, *u, *q;
             if (stack_isempty(packets)) {
                 // I want to use packet.s to prepare string
-                t = malloc(cap);
+                u = t = malloc(cap);
                 while (packet.count-- > 0) {
-                    char *q = packet.s;
+                    q = packet.s;
+                    while ((*t = *q)) ++t, ++q;
+                    q = curr;
                     while ((*t = *q)) ++t, ++q;
                 }
+                *t = '\0';
+                char *q = u;
+                while (q < t) *curr++ = *q++;
+                *curr = '\0';
+                free(u);
             } else {
 	            t = curr;
 	            while (packet.count-- > 0) {
-	                char *q = packet.s;
+	                q = packet.s;
 	                while ((*t = *q)) ++t,++q;
 	            }
 	            *t = '\0';
             }
             free(packet.s);
-            if (stack_isempty(packets)) curr = t;
+            // if (stack_isempty(packets)) curr = t;
         } else if (islower(*p)) {
             char *t = p;
             while (++p < s + len && islower(*p));
             int cap = p - t + 1;
-            bool isempty = stack_isempty(packets);
             holder = secure_capacity(holder,&curr,&capacity,cap);
             char *q = curr + strlen(curr);
             while (t < p) *q++ = *t++;
             *q = 0;
-            if (isempty) curr = q;
+            if (stack_isempty(packets)) curr = q;
         }
     }
     printf("%s\n", holder);
