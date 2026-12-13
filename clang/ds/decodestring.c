@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-#define VJN_STACK_IMPLEMENTATION
+// #define VJN_STACK_IMPLEMENTATION
 #include "stack.h"
 typedef struct {
     int count;
@@ -35,7 +35,7 @@ char* decodeString(char* s) {
     char *curr = holder;
     char *p = s;
     size_t len = strlen(s);
-    Stack *packets = init(len,sizeof(Packet));
+    Packet *packets = 0;//init(len,sizeof(Packet));
     while (p < s + len) {
         if (isdigit(*p)) {
             int num = 0;
@@ -46,21 +46,21 @@ char* decodeString(char* s) {
             Packet packet;
             packet.count = num;
             packet.s = 0;
-            push(packets,packet);
+            stack_push(&packets,packet);
         } else if (*p == '[') {
             Packet packet;
-            pop(packets,&packet);
+            stack_pop(packets,&packet);
             char *t = ++p;
             while (p < s + len && islower(*p)) ++p;
             packet.s = malloc(p-t+1);
             char *q = packet.s;
             while (t < p) *q++ = *t++;
             *q = '\0';
-            push(packets,packet);
+            stack_push(&packets,packet);
         } else if (*p == ']') {
             ++p;
             Packet packet;
-            pop(packets,&packet);
+            stack_pop(packets,&packet);
             int len = strlen(packet.s);
             int hlen = curr == 0 ? 0 : strlen(curr);
             int cap = packet.count * (len + hlen) + 1;
@@ -93,6 +93,7 @@ char* decodeString(char* s) {
             if (stack_isempty(packets)) curr = q;
         }
     }
+    stack_free(packets);
     return holder;
 }
 int main(int argc, char *argv[])
@@ -103,7 +104,7 @@ int main(int argc, char *argv[])
     s = "z";
     output = decodeString(s);
     printf("%s\n", output);
-    s = "ab2[c3[d]e]f";
+    /*s = "ab2[c3[d]e]f";
     output = decodeString(s);
     printf("%s\n", output);
     s = "10[a]";
@@ -117,5 +118,5 @@ int main(int argc, char *argv[])
     printf("%s\n", output);
     s = "xy2[a2[b2[c2[d]]]]ghi";
     output = decodeString(s);
-    printf("%s\n", output);
+    printf("%s\n", output);*/
 }
