@@ -67,30 +67,21 @@ char* decodeString(char* s) {
             holder = secure_capacity(holder,&curr,&capacity,cap);
             // printf("count = %d, packet.s = >%s<, cap = %d\n", packet.count, packet.s, cap);
             char *t, *u, *q;
-            if (stack_isempty(packets)) {
-                // I want to use packet.s to prepare string
-                u = t = malloc(cap);
-                while (packet.count-- > 0) {
-                    q = packet.s;
-                    while ((*t = *q)) ++t, ++q;
-                    q = curr;
-                    while ((*t = *q)) ++t, ++q;
-                }
-                *t = '\0';
-                char *q = u;
-                while (q < t) *curr++ = *q++;
-                *curr = '\0';
-                free(u);
-            } else {
-	            t = curr;
-	            while (packet.count-- > 0) {
-	                q = packet.s;
-	                while ((*t = *q)) ++t,++q;
-	            }
-	            *t = '\0';
+            u = t = malloc(cap);
+            while (packet.count-- > 0) {
+                q = packet.s;
+                while ((*t = *q)) ++t, ++q;
+                q = curr;
+                while ((*t = *q)) ++t, ++q;
             }
+            *t = '\0';
+            q = u;
+            char *h = curr;
+            while (q < t) *h++ = *q++;
+            *h = '\0';
+            free(u);
             free(packet.s);
-            // if (stack_isempty(packets)) curr = t;
+            if (stack_isempty(packets)) curr = h;
         } else if (islower(*p)) {
             char *t = p;
             while (++p < s + len && islower(*p));
@@ -124,7 +115,7 @@ int main(int argc, char *argv[])
     s = "3[a2[c]]";
     output = decodeString(s);
     printf("%s\n", output);
-    s = "2[a2[b2[c2]]]";
+    s = "2[a2[b2[c]]]";
     output = decodeString(s);
     printf("%s\n", output);
 }
