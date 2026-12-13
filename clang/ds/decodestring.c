@@ -13,12 +13,14 @@ typedef struct {
 // holder, curr, cap, needed
 char *secure_capacity(char *s, char **p, size_t *cap, size_t needed) {
 	if (s + *cap - *p < needed) {
+        size_t new_cap = 2 * *cap > needed ? 2 * *cap : needed;
 	    int pos = *p - s;
-	    char *temp = realloc(s, 2 * *cap);
+	    char *temp = realloc(s, new_cap);
         if (temp != NULL) {
             s = temp;
 	        *p += pos;
-            *cap *= 2;
+            *cap = new_cap;
+            // *cap *= 2;
         }
 	}
     return s;
@@ -28,14 +30,9 @@ void printpacket(Packet *p) {
     printf(">%s<\n", p->s);
 }
 char* decodeString(char* s) {
-}
-int main(int argc, char *argv[])
-{
-    // output string
     size_t capacity = 1024;
     char *holder = malloc(capacity);
     char *curr = holder;
-    char *s = "ab2[cd2[ef]xy]gh";
     char *p = s;
     size_t len = strlen(s);
     Stack *packets = init(len,sizeof(Packet));
@@ -68,7 +65,7 @@ int main(int argc, char *argv[])
             int hlen = curr == 0 ? 0 : strlen(curr);
             int cap = packet.count * (len + hlen) + 1;
             holder = secure_capacity(holder,&curr,&capacity,cap);
-            printf("count = %d, packet.s = >%s<, cap = %d\n", packet.count, packet.s, cap);
+            // printf("count = %d, packet.s = >%s<, cap = %d\n", packet.count, packet.s, cap);
             char *t, *u, *q;
             if (stack_isempty(packets)) {
                 // I want to use packet.s to prepare string
@@ -105,5 +102,29 @@ int main(int argc, char *argv[])
             if (stack_isempty(packets)) curr = q;
         }
     }
-    printf("%s\n", holder);
+    return holder;
+}
+int main(int argc, char *argv[])
+{
+    char *s = "ab2[cd2[ef]xy]gh";
+    char *output = decodeString(s);
+    printf("%s\n", output);
+    s = "z";
+    output = decodeString(s);
+    printf("%s\n", output);
+    s = "ab2[c3[d]e]f";
+    output = decodeString(s);
+    printf("%s\n", output);
+    s = "10[a]";
+    output = decodeString(s);
+    printf("%s\n", output);
+    s = "3[a2[c]]";
+    output = decodeString(s);
+    printf("%s\n", output);
+    s = "3[a2[c]]";
+    output = decodeString(s);
+    printf("%s\n", output);
+    s = "2[a2[b2[c2]]]";
+    output = decodeString(s);
+    printf("%s\n", output);
 }
