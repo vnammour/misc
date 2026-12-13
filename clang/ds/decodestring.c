@@ -13,7 +13,8 @@ typedef struct {
 // holder, curr, cap, needed
 char *secure_capacity(char *s, char **p, size_t *cap, size_t needed) {
 	if (s + *cap - *p < needed) {
-        size_t new_cap = 2 * *cap > needed ? 2 * *cap : needed;
+        size_t twice = *cap * 2;
+        size_t new_cap = twice > needed ? twice : needed;
 	    int pos = *p - s;
 	    char *temp = realloc(s, new_cap);
         if (temp != NULL) {
@@ -32,6 +33,7 @@ void printpacket(Packet *p) {
 char* decodeString(char* s) {
     size_t capacity = 1024;
     char *holder = malloc(capacity);
+    *holder = '\0';
     char *curr = holder;
     char *p = s;
     size_t len = strlen(s);
@@ -93,7 +95,7 @@ char* decodeString(char* s) {
             if (stack_isempty(packets)) curr = q;
         }
     }
-    stack_free(packets);
+    stack_free(&packets);
     return holder;
 }
 int main(int argc, char *argv[])
@@ -104,7 +106,7 @@ int main(int argc, char *argv[])
     s = "z";
     output = decodeString(s);
     printf("%s\n", output);
-    /*s = "ab2[c3[d]e]f";
+    s = "ab2[c3[d]e]f";
     output = decodeString(s);
     printf("%s\n", output);
     s = "10[a]";
@@ -118,5 +120,5 @@ int main(int argc, char *argv[])
     printf("%s\n", output);
     s = "xy2[a2[b2[c2[d]]]]ghi";
     output = decodeString(s);
-    printf("%s\n", output);*/
+    printf("%s\n", output);
 }
