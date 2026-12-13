@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
     s = "3[a2[c]]";
     output = decodeString(s);
     printf("%s\n", output);
-    s = "2[a2[b2[c]]]";
+    s = "xy2[a2[b2[c2[d]]]]ghi";
     output = decodeString(s);
     printf("%s\n", output);
 }
