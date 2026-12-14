@@ -13,13 +13,14 @@ typedef struct {
 // holder, curr, cap, needed
 char *secure_capacity(char *s, char **p, size_t *cap, size_t needed) {
 	if (s + *cap - *p < needed) {
-        size_t twice = *cap * 2;
-        size_t new_cap = twice > needed ? twice : needed;
 	    int pos = *p - s;
+        size_t twice = *cap * 2;
+        size_t new_cap = twice > needed ? twice : pos + needed;
 	    char *temp = realloc(s, new_cap);
         if (temp != NULL) {
             s = temp;
-	        *p += pos;
+            *p = s + pos;
+	        // *p += pos;
             *cap = new_cap;
             // *cap *= 2;
         }
@@ -87,9 +88,10 @@ char* decodeString(char* s) {
         } else if (islower(*p)) {
             char *t = p;
             while (++p < s + len && islower(*p));
-            int cap = p - t + 1;
+            size_t curr_len = strlen(curr);
+            int cap = curr_len + p - t + 1;
             holder = secure_capacity(holder,&curr,&capacity,cap);
-            char *q = curr + strlen(curr);
+            char *q = curr + curr_len;
             while (t < p) *q++ = *t++;
             *q = 0;
             if (stack_isempty(packets)) curr = q;
@@ -100,8 +102,12 @@ char* decodeString(char* s) {
 }
 int main(int argc, char *argv[])
 {
-    char *s = "ab2[cd2[ef]xy]gh";
+    char *s = "2[2[a]2[b]]";
     char *output = decodeString(s);
+    printf("%s\n", output);
+    return 0;
+    s = "ab2[cd2[ef]xy]gh";
+    output = decodeString(s);
     printf("%s\n", output);
     s = "z";
     output = decodeString(s);
