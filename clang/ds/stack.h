@@ -17,8 +17,8 @@ static inline _VJN_Stack_Header *_vjn_stack_header(const void *stack_ptr) {
 #define VJN_STACK_INITIAL_CAPACITY 256
 #endif
 // static const size_t _vjn_initial_capacity = 256;
-// #define _vjn_stack_header(stack_ptr)\
-//     ((stack_ptr) ? ((_VJN_Stack_Header*)(stack_ptr) - 1) : NULL)
+/* #define _vjn_stack_header(stack_ptr)\
+    ((stack_ptr) ? ((_VJN_Stack_Header*)(stack_ptr) - 1) : NULL)*/
 
 #define stack_length(stack_ptr)\
     ((stack_ptr) ? _vjn_stack_header(stack_ptr)->len : (size_t)0)
