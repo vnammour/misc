@@ -1,10 +1,107 @@
 /* Fri Dec 11 05:33:53 PM IST 2026 */
 /* By: vnammour */
-#include <stdio.h>
-#include <string.h>
+#ifndef STACK_H
+#define STACK_H
+#include <stdalign.h>
+#include <stddef.h> // for size_t
+#include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
-#include "stack.h"
+#include <stdio.h>
+typedef struct {
+    alignas(max_align_t) size_t cap;
+    size_t len;
+} _VJN_Stack_Header;
+/*static inline _VJN_Stack_Header *_vjn_stack_header(const void *stack_ptr) {
+    return stack_ptr ? (_VJN_Stack_Header *)stack_ptr - 1 : NULL;
+}*/
+#ifndef VJN_STACK_INITIAL_CAPACITY
+#define VJN_STACK_INITIAL_CAPACITY 256
+#endif
+#define _vjn_stack_header(stack_ptr)\
+    ((stack_ptr) ? ((_VJN_Stack_Header*)(stack_ptr) - 1) : NULL)
+
+#define stack_length(stack_ptr)\
+    ((stack_ptr) ? _vjn_stack_header(stack_ptr)->len : (size_t)0)
+
+#define stack_capacity(stack_ptr)\
+    ((stack_ptr) ? _vjn_stack_header(stack_ptr)->cap : (size_t)0)
+
+#define stack_isempty(stack_ptr)\
+    ((stack_ptr) == NULL || _vjn_stack_header(stack_ptr)->len == 0)
+
+#define stack_push(ptr_to_stack_ptr, value) ({\
+    bool _vjn_ok = false;\
+    __auto_type _vjn_pptr = (ptr_to_stack_ptr);\
+    _VJN_Stack_Header *_vjn_header = 0;\
+    if (_vjn_pptr != NULL) {\
+        if (*_vjn_pptr == NULL) {\
+            _vjn_header = malloc(sizeof(*_vjn_header) + sizeof(**_vjn_pptr) * VJN_STACK_INITIAL_CAPACITY);\
+            if (_vjn_header != NULL) {\
+                _vjn_header->len = 0;\
+                _vjn_header->cap = VJN_STACK_INITIAL_CAPACITY;\
+                *_vjn_pptr = (void*)(_vjn_header + 1);\
+                _vjn_ok = true;\
+            }\
+        } else {\
+            _vjn_header = (_VJN_Stack_Header*)(*_vjn_pptr) - 1;\
+            if (_vjn_header->len >= _vjn_header->cap) {\
+                size_t _vjn_new_cap = _vjn_header->cap * 2;\
+                _VJN_Stack_Header *_vjn_tmp = realloc(_vjn_header,\
+                    sizeof(*_vjn_header) + sizeof(**_vjn_pptr) * _vjn_new_cap);\
+                if (_vjn_tmp) {\
+                    _vjn_header = _vjn_tmp;\
+                    _vjn_header->cap = _vjn_new_cap;\
+                    *_vjn_pptr = (void*)(_vjn_header + 1);\
+                    _vjn_ok = true;\
+                }\
+            } else {\
+                _vjn_ok = true;\
+            }\
+        }\
+    }\
+    if (_vjn_ok) {\
+        (*_vjn_pptr)[_vjn_header->len++] = (value);\
+    }\
+    _vjn_ok;\
+})
+
+#define stack_pop(stack_ptr,value_ptr) ({\
+    bool _vjn_ok = false;\
+    __auto_type _vjn_ptr = (stack_ptr);\
+    __auto_type _vjn_out = (value_ptr);\
+    if(_vjn_ptr != NULL) {\
+        _VJN_Stack_Header *_vjn_header = (_VJN_Stack_Header*)(_vjn_ptr) - 1;\
+        if (_vjn_header->len > 0) {\
+            if (_vjn_out) *_vjn_out = _vjn_ptr[--_vjn_header->len];\
+            else --_vjn_header->len;\
+            _vjn_ok = true;\
+        }\
+    }\
+    _vjn_ok;\
+})
+#define stack_top(stack_ptr,value_ptr) ({\
+    bool _vjn_ok = false;\
+    __auto_type _vjn_ptr = (stack_ptr);\
+    __auto_type _vjn_out = (value_ptr);\
+    if (_vjn_ptr != NULL && _vjn_out != NULL) {\
+        _VJN_Stack_Header *_vjn_header = (_VJN_Stack_Header*)_vjn_ptr - 1;\
+        if (_vjn_header->len > 0) {\
+            *_vjn_out = _vjn_ptr[_vjn_header->len-1];\
+            _vjn_ok = true;\
+        }\
+    }\
+    _vjn_ok;\
+})
+#define stack_free(ptr_to_stack_ptr) do {\
+    __auto_type _vjn_pptr = (ptr_to_stack_ptr);\
+    if (_vjn_pptr && *_vjn_pptr) {\
+        free(_vjn_stack_header(*_vjn_pptr));\
+        *_vjn_pptr = NULL;\
+    }\
+} while(0)
+#endif
 typedef struct {
     int count;
     int offset;
@@ -23,10 +120,6 @@ char *secure_capacity(char *s, size_t *capacity, size_t len, size_t needed) {
 	}
     return s;
 }
-/*void printpacket(Packet *p) {
-    printf("count = %d\n", p->count);
-    printf("offset = %d\n", p->offset);
-}*/
 char* decodeString(char* s) {
     size_t capacity = 64;
     char *holder = malloc(capacity);
@@ -59,8 +152,9 @@ char* decodeString(char* s) {
             size_t unit_len = hlen - packet.offset;
             size_t total_len = packet.count * unit_len;
             size_t copied = unit_len;
+            holder = secure_capacity(holder,&capacity,hlen,total_len - unit_len + 1);
             char *src = holder + packet.offset;
-            while (copied * 2 < total_len) {
+            while (copied * 2 <= total_len) {
                 memcpy(src + copied, src, copied);
                 copied *= 2;
             }
@@ -96,8 +190,11 @@ char* decodeString(char* s) {
 }
 int main(int argc, char *argv[])
 {
-    char *s = "2[2[a]2[b]]";
+    char *s = "100[leetcode]";
     char *output = decodeString(s);
+    printf("%s\n", output);
+    s = "2[2[a]2[b]]";
+    output = decodeString(s);
     printf("%s\n", output);
     free(output);
     s = "ab2[cd2[ef]xy]gh";
