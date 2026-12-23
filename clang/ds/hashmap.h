@@ -3,6 +3,7 @@
 #ifndef HASHMAP_H
 #define HASHMAP_H
 #include <stdbool.h>
+#include <stddef.h>
 #include "linkedlist.h"
 typedef struct {
     size_t len, cap;

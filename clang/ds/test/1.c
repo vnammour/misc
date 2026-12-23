@@ -11,9 +11,9 @@ int main()
 {
     int arr[] = {0,1,2,3,4,5};
     int len = (int)sizeof(arr)/sizeof(*arr);
-    init(2*len);
+    hm_init(2*len);
     for (int i = 0; i < len; i++)
-        set(i,10*arr[i]);
+        hm_set(i,10*arr[i]);
 
-    foreach(output,0);
+    hm_foreach(output,0);
 }
