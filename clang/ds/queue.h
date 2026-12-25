@@ -66,8 +66,8 @@ static inline _VJN_Queue_Header *_vjn_queue_header(const void *queue_ptr) {
     __auto_type _vjn_out = (value_ptr);\
     if (_vjn_ptr != NULL) {\
         _VJN_Queue_Header *_vjn_header = _vjn_queue_header(_vjn_ptr);\
-        if(_vjn_out && _vjn_header->head_index != _vjn_header->tail_index) {\
-            *_vjn_out = _vjn_ptr[_vjn_header->head_index];\
+        if(_vjn_header->head_index != _vjn_header->tail_index) {\
+            if(_vjn_out) *_vjn_out = _vjn_ptr[_vjn_header->head_index];\
             _vjn_header->head_index = _vjn_header->head_index + 1 == _vjn_header->cap ? (size_t)0 : _vjn_header->head_index + 1;\
             _vjn_ok = true;\
         }\
