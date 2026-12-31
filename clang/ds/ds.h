@@ -22,7 +22,7 @@ typedef struct {
 do {\
     if (arr != NULL) {\
         Header *header = (Header*)arr - 1;\
-        header->len = header->cap = header->head = 0;
+        header->len = header->cap = header->head = 0;\
         free(header);\
     }\
 } while(0)
