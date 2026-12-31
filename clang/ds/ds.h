@@ -18,6 +18,14 @@ typedef struct {
 #define length(arr) ((arr) != 0 ? ((Header*)(arr) - 1)->len : 0)
 #define capacity(arr) ((arr) != 0 ? ((Header*)(arr) - 1)->cap : 0)
 
+#define freemem(arr)\
+do {\
+    if (arr != NULL) {\
+        Header *header = (Header*)arr - 1;\
+        free(header);\
+    }\
+} while(0)
+
 #define set(arr,x)\
 do {\
     Header *header = NULL;\
