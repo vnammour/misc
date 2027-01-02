@@ -17,16 +17,39 @@ typedef struct {
     // __auto_type arr = (arr_arg);
 #define length(arr) ((arr) != 0 ? ((Header*)(arr) - 1)->len : 0)
 #define capacity(arr) ((arr) != 0 ? ((Header*)(arr) - 1)->cap : 0)
-
 #define freemem(arr)\
 do {\
-    if (arr != NULL) {\
-        Header *header = (Header*)arr - 1;\
+    if ((arr) != NULL) {\
+        Header *header = (Header*)(arr) - 1;\
         header->len = header->cap = header->head = 0;\
         free(header);\
     }\
 } while(0)
-
+#define pfreemem(ptr_to_arr)\
+do {\
+    if ((ptr_to_arr) != NULL) {\
+        freemem((*ptr_to_arr));\
+        (*ptr_to_arr) = NULL;\
+    }\
+} while(0)
+#define foreach(arr, fp)\
+do {\
+    if (arr == NULL || (fp) == NULL) break;\
+    Header *header = (Header*)arr - 1;\
+    for (int i = 0; i < header->len; i++)\
+        (fp)(arr[i]);\
+} while(0)
+#define get(arr,index,out_ptr) ({\
+    bool ok = false;\
+    if (out_ptr != NULL) {\
+        Header *header = (Header*)(arr) - 1;\
+        if (index < header->len) {\
+            *(out_ptr) = arr[index];\
+            ok = true;\
+        }\
+    }\
+    ok;\
+})
 #define set(arr,x)\
 do {\
     Header *header = NULL;\
@@ -72,14 +95,6 @@ do {\
     if (ok) arr[header->len++] = (x);\
     ok;\
 })
-#define foreach(arr, fp)\
-do {\
-    if (arr == NULL || (fp) == NULL) break;\
-    Header *header = (Header*)arr - 1;\
-    for (int i = 0; i < header->len; i++)\
-        (fp)(arr[i]);\
-} while(0)
-
 // stack
 #define push(arr,x) put(arr,x)
 #define pop(arr,ptr_out) ({\
